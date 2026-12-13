@@ -1,0 +1,21 @@
+name: quick
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/quick.yml", "quick.py"]
+permissions:
+  contents: write
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install diffusers transformers accelerate safetensors
+      - run: python quick.py tag
+      - run: |
+          git config user.name draw-bot; git config user.email draw-bot@users.noreply.github.com
+          git pull --rebase -q || true
+          git add out/quick_tag.png && git commit -m "quick tag" && git push
