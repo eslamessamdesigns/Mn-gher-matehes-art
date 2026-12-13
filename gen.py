@@ -2,7 +2,7 @@ import sys, os, torch
 from diffusers import StableDiffusionXLPipeline
 key = sys.argv[1]
 style = open("prompts/style.txt").read().strip()
-scenes = dict(l.split("|",1) for l in open("prompts/scenes.txt").read().splitlines() if "|" in l)
+scenes = dict((a.strip(), b) for a, b in (l.split("|",1) for l in open("prompts/scenes.txt").read().splitlines() if "|" in l))
 scene = scenes[key].strip()
 prompt = scene + ". " + style
 neg = ("photo, realistic, photorealistic, 3d render, gradient, texture, noise, blurry, "
