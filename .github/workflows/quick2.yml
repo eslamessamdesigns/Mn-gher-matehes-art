@@ -1,0 +1,22 @@
+name: quick2
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/quick2.yml", "quick2.py"]
+permissions:
+  contents: write
+jobs:
+  q2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {key: [tag, boy]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install diffusers transformers accelerate safetensors
+      - run: python quick2.py ${{ matrix.key }}
+      - run: |
+          git config user.name draw-bot; git config user.email draw-bot@users.noreply.github.com
+          git add out/ds_* && git commit -m "ds ${{ matrix.key }}"
+          for i in 1 2 3 4; do git pull --rebase -q && git push && break; sleep 5; done
