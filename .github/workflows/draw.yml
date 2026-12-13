@@ -1,0 +1,38 @@
+name: draw
+on:
+  workflow_dispatch:
+  push:
+    paths: ["prompts/**", "gen.py", ".github/workflows/draw.yml"]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        key: [tag, pair, boy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet diffusers transformers accelerate safetensors
+      - run: python gen.py ${{ matrix.key }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "img-${{ matrix.key }}", path: out/ }
+  save:
+    needs: draw
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: "img-*", merge-multiple: true }
+      - run: |
+          mkdir -p out && cp dl/*.png out/ 2>/dev/null || true
+          git config user.name "draw-bot"
+          git config user.email "draw-bot@users.noreply.github.com"
+          git add out && git commit -m "images ${{ github.run_number }}" && git push || echo nothing
